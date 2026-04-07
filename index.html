@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Brainstorm App</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #f0f0f0;
+    font-family: sans-serif;
+}
+
+/* セル */
+.cell {
+    position: absolute;
+    width: 150px;
+    height: 100px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: move;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+}
+
+/* 右下の＋ボタン */
+.add-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #007bff;
+    color: white;
+    font-size: 32px;
+    border: none;
+    cursor: pointer;
+}
+
+#propertyPanel {
+    position: absolute;
+    display: none;
+    background: white;
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<button class="add-btn" id="addBtn">+</button>
+
+<div id="propertyPanel">
+    <button id="colorBtn">色変更</button>
+    <input type="color" id="colorPicker" style="display:none;">
+</div>
+
+<script>
+let currentCell = null;
+let zIndexCounter = 1;
+
+let cellIndex = 0;
+
+document.getElementById("addBtn").addEventListener("click", () => {
+
+    const initialX = 100;
+    const initialY = 100;
+
+    const cellSpacingX = 100;
+    const cellSpacingY = 100;
+
+    const cellsPerRow = 10;
+
+    const x = initialX + (cellIndex % cellsPerRow) * cellSpacingX;
+    const y = initialY + Math.floor(cellIndex / cellsPerRow) * cellSpacingY;
+
+    createCell(x, y);
+
+    cellIndex++;
+});
+
+function createCell(x, y) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.style.left = x + "px";
+    cell.style.top = y + "px";
+    cell.style.zIndex = zIndexCounter++;
+
+    cell.contentEditable = true;
+    cell.innerText = "アイデア";
+
+    enableDrag(cell);
+
+    document.body.appendChild(cell);
+
+    /* ←④ 右クリックイベントはここ */
+    cell.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        currentCell = cell;
+
+        const panel = document.getElementById("propertyPanel");
+        panel.style.left = e.clientX + "px";
+        panel.style.top = e.clientY + "px";
+        panel.style.display = "block";
+    });
+    
+
+}
+
+function enableDrag(el) {
+    let offsetX, offsetY, isDragging = false;
+
+    el.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        offsetX = e.clientX - el.offsetLeft;
+        offsetY = e.clientY - el.offsetTop;
+
+        el.style.zIndex = zIndexCounter++;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        el.style.left = (e.clientX - offsetX) + "px";
+        el.style.top = (e.clientY - offsetY) + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+        isDragging = false;
+    });
+}
+
+
+/* ←⑤ カラーボタン処理（script内ならどこでもOK） */
+const colorBtn = document.getElementById("colorBtn");
+const colorPicker = document.getElementById("colorPicker");
+
+colorBtn.addEventListener("click", () => {
+    colorPicker.style.display = "block";
+    colorPicker.click();    
+});
+
+let zCounter = 1000;
+colorBtn.addEventListener("mousedown", () => {
+    const panel = document.getElementById("propertyPanel");
+    panel.style.zIndex = zCounter++;
+});
+
+/* ←⑥ 色変更 */
+colorPicker.addEventListener("input", (e) => {
+    if (currentCell) {
+        currentCell.style.backgroundColor = e.target.value;
+    }
+});
+
+/* ←⑦ 外クリックで閉じる */
+document.addEventListener("click", (e) => {
+    const panel = document.getElementById("propertyPanel");
+    if (!panel.contains(e.target)) {
+        panel.style.display = "none";
+    }
+});
+
+</script>
+
+</body>
+</html>
